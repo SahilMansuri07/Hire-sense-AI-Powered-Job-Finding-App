@@ -136,6 +136,7 @@ async def analyze_resume(request: Request):
         try:
             ai_response = await get_gemini_response(prompt)
         except Exception as gemini_error:
+            print(f"[GEMINI_FALLBACK] Gemini failed, using OpenRouter: {gemini_error}", flush=True)
             ai_response = await get_openrouter_response(prompt)
         response_json = json.loads(ai_response)
         return JSONResponse(content=response_json)
@@ -175,7 +176,8 @@ async def extract_keywords(payload: ExtractKeywordsRequest):
 
         try:
             ai_response = await get_gemini_response(prompt)
-        except Exception:
+        except Exception as gemini_error:
+            print(f"[GEMINI_FALLBACK] Gemini failed, using OpenRouter: {gemini_error}", flush=True)
             ai_response = await get_openrouter_response(prompt)
 
         response_json = json.loads(ai_response)
@@ -205,7 +207,8 @@ async def generate_job_description(request: Request):
 
         try:
             ai_response = await get_gemini_response(prompt)
-        except Exception:
+        except Exception as gemini_error:
+            print(f"[GEMINI_FALLBACK] Gemini failed, using OpenRouter: {gemini_error}", flush=True)
             ai_response = await get_openrouter_response(prompt)
 
         response_json = json.loads(ai_response)

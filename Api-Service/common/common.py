@@ -45,7 +45,8 @@ async def prepare_keyword_match_prompt(resume_text, job_description):
 
 def _get_gemini_response_sync(prompt):
     try:
-        model = genai.GenerativeModel("gemini-2.0-flash")
+        # gemini-2.0-flash was retired by Google (404). Override with GEMINI_MODEL if needed.
+        model = genai.GenerativeModel(os.getenv("GEMINI_MODEL", "gemini-2.5-flash"))
         response = model.generate_content(prompt)
 
         if not response or not response.text:
@@ -128,7 +129,7 @@ def _get_openrouter_response_sync(prompt):
         "messages": [
             {
                 "role": "system",
-                "content": "You are a professional resume reviewer. Respond strictly in JSON only with the keys JD Match, Missing Keywords.",
+                "content": "Respond with a single JSON object only, using exactly the keys and structure given in the user's prompt. No markdown, no extra text.",
             },
             {"role": "user", "content": prompt},
         ],
