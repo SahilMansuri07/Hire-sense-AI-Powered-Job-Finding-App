@@ -43,6 +43,11 @@ def read_root():
     return {"message": "Backend is running!"}
 
 
+@app.get("/health")
+def health():
+    return {"status": "UP", "service": "Hire Sense Python API"}
+
+
 
 app.include_router(function)
 # Trigger reload

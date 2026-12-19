@@ -1,0 +1,70 @@
+# Render Blueprint: Dashboard -> New -> Blueprint -> pick this repo.
+# Values marked `sync: false` are asked for once in the dashboard (never commit secrets).
+services:
+  # Node/Express API (auth, recruiter, applicant routes)
+  - type: web
+    name: hire-sense-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      - key: MONGO_URI
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: CORS_ORIGIN          # e.g. https://hire-sense-ai-powered-job-finding-a-psi.vercel.app
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: JWT_WEB_TOKEN
+        sync: false
+      - key: JWT_REFRESH_TOKEN
+        sync: false
+      - key: PYTHON_API_URL       # public URL of hire-sense-python-api, e.g. https://hire-sense-python-api.onrender.com
+        sync: false
+      - key: PYTHON_INTERNAL_SERVICE_KEY
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: SMTP_HOST
+        sync: false
+      - key: SMTP_PORT
+        sync: false
+      - key: SMTP_USER
+        sync: false
+      - key: SMTP_PASS
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+
+  # Python/FastAPI AI service (resume analysis, JD generation)
+  - type: web
+    name: hire-sense-python-api
+    runtime: python
+    plan: free
+    rootDir: Api-Service
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      - key: PYTHON_CORS_ALLOWED_ORIGINS
+        sync: false
+      - key: PYTHON_INTERNAL_SERVICE_KEY
+        sync: false
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: GOOGLE_API_KEY
+        sync: false

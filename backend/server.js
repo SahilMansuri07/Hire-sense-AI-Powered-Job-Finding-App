@@ -5,6 +5,7 @@ import cookieParser from "cookie-parser";
 import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import connectDB from "./config/db.js";
+import { startKeepAlive } from "./config/keepAlive.js";
 import middleware from "./middleware/middleware.js";
 import authRoutes from "./module/v1/routes/auth_routes.js";
 import recruiterRoutes from "./module/v1/routes/recruiter_routes.js";
@@ -72,11 +73,11 @@ app.use(cors({
 
 
 /**
- * @route GET /health
+ * @route GET /health (also GET /)
  * @description Health check endpoint for uptime monitoring services (Render, UptimeRobot, etc.)
  * @access Public
  */
-app.get("/", (req, res) => {
+function healthHandler(req, res) {
   try {
     const memoryUsage = process.memoryUsage();
     
@@ -110,7 +111,10 @@ app.get("/", (req, res) => {
       error: error.message || "Internal Server Error"
     });
   }
-});
+}
+
+app.get("/health", healthHandler);
+app.get("/", healthHandler);
 
 
 app.use("/api/v1/auth/login", authLimiter);
@@ -157,6 +161,7 @@ async function startServer() {
     // startCronJobs();
     app.listen(PORT, () => {
       console.log(`✓ Server is running on port ${PORT}`);
+      startKeepAlive();
     });
   } catch (error) {
     console.error("Error starting server:", error);
